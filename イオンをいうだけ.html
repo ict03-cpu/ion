@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>化学イオンランダム発声＆音声ジェネレーター</title>
+    <!-- Tailwind CSS for Modern Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap');
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: radial-gradient(circle at top right, #1e293b 0%, #0f172a 100%);
+        }
+        .glass {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        /* Custom scrollbar for better visual integration */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.3);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.5);
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-indigo-600/20 rounded-xl border border-indigo-500/30 text-indigo-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                        化学イオン音声マスター
+                        <span class="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-normal">ランダム重複防止</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 font-medium">中学・高校の重要20イオンを完全暗記！個別選定＆シャッフル機能</p>
+                </div>
+            </div>
+            
+            <!-- Navigation Tabs -->
+            <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+                <button onclick="switchTab('random-tab')" id="nav-random" class="px-4 py-2 text-xs font-bold rounded-lg transition-all duration-200 bg-indigo-600 text-white shadow">
+                    🎲 ランダム発声暗記
+                </button>
+                <button onclick="switchTab('generator-tab')" id="nav-generator" class="px-4 py-2 text-xs font-bold rounded-lg transition-all duration-200 text-slate-400 hover:text-slate-200">
+                    🎙️ カスタム音声作成
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-6xl mx-auto px-4 py-6 w-full flex-grow">
+        
+        <!-- Tab 1: Random Memorization Play Mode -->
+        <div id="random-tab" class="grid grid-cols-1 lg:grid-cols-12 gap-8 transition-all duration-300">
+            
+            <!-- Left Side: Interactive Flashcard Panel -->
+            <div class="lg:col-span-7 flex flex-col gap-6">
+                
+                <!-- Main Flashcard Screen -->
+                <div class="glass rounded-3xl p-8 shadow-2xl relative overflow-hidden flex flex-col justify-between min-h-[420px] border border-indigo-500/10">
+                    <!-- Background Glow effects -->
+                    <div class="absolute -top-10 -left-10 w-40 h-40 bg-indigo-500/10 rounded-full blur-3xl"></div>
+                    <div id="glow-card" class="absolute -bottom-10 -right-10 w-40 h-40 bg-sky-500/10 rounded-full blur-3xl transition-all duration-500"></div>
+                    
+                    <!-- Card Top Info -->
+                    <div class="flex items-center justify-between z-10">
+                        <span id="ion-card-index" class="text-xs font-mono px-3 py-1 bg-slate-950/60 rounded-full border border-slate-800/80 text-indigo-400">
+                            CARD 01 / 20
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <span id="queue-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                                巡回中: 残り 20 / 20
+                            </span>
+                            <span id="ion-card-type" class="text-xs font-bold px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                                陽イオン
+                            </span>
+                            <span id="ion-card-valency" class="text-xs font-mono font-bold px-2 py-1 rounded bg-slate-800 border border-slate-700 text-slate-300">
+                                1価
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Card Body (Flashcard Display) -->
+                    <div class="my-8 text-center z-10 flex flex-col justify-center items-center flex-grow">
+                        <!-- Ion Chemical Formula (Maskable) -->
+                        <div class="h-24 flex items-center justify-center">
+                            <h2 id="ion-card-formula" class="text-6xl sm:text-7xl font-black tracking-tight text-white transition-all duration-300 select-all">
+                                H⁺
+                            </h2>
+                            <div id="ion-card-formula-masked" class="hidden text-3xl font-bold text-slate-500 border-2 border-dashed border-slate-700 rounded-2xl px-6 py-4 cursor-pointer hover:bg-slate-900/40 transition" onclick="toggleMask('formula')">
+                                ❓ 化学式を隠し中
+                            </div>
+                        </div>
+
+                        <!-- Ion Name Japanese (Maskable) -->
+                        <div class="h-16 mt-4 flex items-center justify-center">
+                            <p id="ion-card-name" class="text-2xl sm:text-3xl font-bold tracking-wide text-indigo-200 select-none">
+                                水素イオン
+                            </p>
+                            <div id="ion-card-name-masked" class="hidden text-xl font-bold text-slate-500 border-2 border-dashed border-slate-700 rounded-2xl px-6 py-3 cursor-pointer hover:bg-slate-900/40 transition" onclick="toggleMask('name')">
+                                ❓ 名称を隠し中
+                            </div>
+                        </div>
+
+                        <p id="ion-card-kana" class="text-xs tracking-widest text-slate-400 mt-1 uppercase font-mono">
+                            すいそいおん
+                        </p>
+                    </div>
+
+                    <!-- Card Controls Footer -->
+                    <div class="flex flex-col sm:flex-row items-center gap-4 pt-4 border-t border-slate-800/60 z-10">
+                        <button onclick="speakCurrentCard()" class="w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-700 rounded-xl font-bold text-white flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20 active:scale-95 transition-all duration-150">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5L5 11.133A1 1 0 005.867 12.5h8.266a1 1 0 00.867-1.367l-4.133-3.633A1 1 0 0010 7z" />
+                            </svg>
+                            もう一度発声する
+                        </button>
+                        <div class="flex items-center gap-3 w-full sm:w-auto sm:ml-auto">
+                            <button onclick="toggleMaskSetting('formula')" id="mask-formula-btn" class="flex-1 sm:flex-initial px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition-all">
+                                化学式を隠す
+                            </button>
+                            <button onclick="toggleMaskSetting('name')" id="mask-name-btn" class="flex-1 sm:flex-initial px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition-all">
+                                名称を隠す
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Learning Mode Action Deck -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <button onclick="playRandomIon()" class="py-4 px-6 bg-gradient-to-br from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 rounded-2xl font-black text-white shadow-lg active:scale-95 transform transition duration-150 flex flex-col items-center justify-center gap-1">
+                        <span class="text-2xl">🎲</span>
+                        <span>重複なしランダム発声</span>
+                    </button>
+                    <button id="autoplay-btn" onclick="toggleAutoplay()" class="py-4 px-6 bg-slate-900 border border-slate-800 hover:bg-slate-850 rounded-2xl font-black text-white active:scale-95 transform transition duration-150 flex flex-col items-center justify-center gap-1">
+                        <span id="autoplay-icon" class="text-2xl text-emerald-400">▶️</span>
+                        <span id="autoplay-text">自動連続再生</span>
+                    </button>
+                    <button onclick="resetCardView()" class="py-4 px-6 bg-slate-900 border border-slate-800 hover:bg-slate-850 rounded-2xl font-black text-white active:scale-95 transform transition duration-150 flex flex-col items-center justify-center gap-1">
+                        <span class="text-2xl">👁️</span>
+                        <span>マスクを全表示</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Side: 20 Ion Dashboard / Autoplay Speed Controls -->
+            <div class="lg:col-span-5 flex flex-col gap-6">
+                
+                <!-- Playback Settings Card -->
+                <div class="glass rounded-2xl p-5 shadow-lg border border-slate-800">
+                    <h3 class="text-sm font-bold mb-3 text-indigo-300 flex items-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.533 1.533 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" />
+                        </svg>
+                        自動暗記プレイヤー設定
+                    </h3>
+                    <div class="space-y-4">
+                        <!-- Autoplay Speed Interval -->
+                        <div>
+                            <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                <span>自動再生の間隔 (スライド送りの時間)</span>
+                                <span id="interval-label" class="font-bold text-indigo-400">3.5 秒</span>
+                            </div>
+                            <input type="range" id="autoplay-interval" min="1.5" max="8" step="0.5" value="3.5" class="w-full h-1.5 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-indigo-500" oninput="updateIntervalLabel(this.value)">
+                        </div>
+                        <!-- Speech rate/pitch -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                    <span>音声の速度</span>
+                                    <span id="rate-label" class="font-bold text-indigo-400">1.0倍</span>
+                                </div>
+                                <input type="range" id="speech-rate" min="0.7" max="1.5" step="0.1" value="1.0" class="w-full h-1 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-indigo-500" oninput="updateRateLabel(this.value)">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs text-slate-400 mb-1">
+                                    <span>音声の高さ</span>
+                                    <span id="pitch-label" class="font-bold text-indigo-400">1.0</span>
+                                </div>
+                                <input type="range" id="speech-pitch" min="0.8" max="1.3" step="0.05" value="1.0" class="w-full h-1 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-indigo-500" oninput="updatePitchLabel(this.value)">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 20 Ions Collection Database -->
+                <div class="glass rounded-2xl p-5 shadow-lg border border-slate-800 flex-grow flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                            <h3 class="text-sm font-bold text-indigo-300 flex items-center gap-1.5">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 112 0v9a1 1 0 11-2 0V7zm10 0a1 1 0 112 0v9a1 1 0 11-2 0V7z" />
+                                </svg>
+                                登録イオン & 出題設定
+                            </h3>
+                            <span class="text-[10px] bg-slate-900 border border-slate-800 text-slate-400 px-2 py-0.5 rounded-full self-start">チェックでランダム対象</span>
+                        </div>
+
+                        <!-- Bulk Control Filter Buttons -->
+                        <div class="grid grid-cols-4 gap-1.5 mb-3">
+                            <button onclick="setFilters('all')" class="py-1 px-1 bg-slate-900 border border-slate-800 hover:border-slate-700 rounded text-[10px] font-bold text-slate-300 transition duration-150">全てオン</button>
+                            <button onclick="setFilters('none')" class="py-1 px-1 bg-slate-900 border border-slate-800 hover:border-slate-700 rounded text-[10px] font-bold text-slate-300 transition duration-150">全てオフ</button>
+                            <button onclick="setFilters('cation')" class="py-1 px-1 bg-sky-950/40 border border-sky-900/60 hover:border-sky-800 rounded text-[10px] font-bold text-sky-300 transition duration-150">陽イオン</button>
+                            <button onclick="setFilters('anion')" class="py-1 px-1 bg-rose-950/40 border border-rose-900/60 hover:border-rose-800 rounded text-[10px] font-bold text-rose-300 transition duration-150">陰イオン</button>
+                        </div>
+
+                        <!-- Scrollable List of 20 Ions with Checkboxes -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[250px] overflow-y-auto pr-1" id="ion-list-grid">
+                            <!-- JS Dynamically injects items here -->
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-500 text-center mt-3">※カードを直接タップすると指定再生。左側のチェックを外すとランダム対象から除外されます。</p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Tab 2: Custom TTS Engine & File Downloader -->
+        <div id="generator-tab" class="grid grid-cols-1 lg:grid-cols-12 gap-8 hidden transition-all duration-300">
+            <!-- Left Panel: Custom TTS Engine -->
+            <div class="lg:col-span-7 flex flex-col gap-6">
+                <!-- Direct Custom Input TTS Panel -->
+                <div class="glass rounded-2xl p-6 shadow-xl flex flex-col justify-between min-h-[400px]">
+                    <div>
+                        <h2 class="text-md font-bold mb-4 text-indigo-300 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.841 8.841 0 01-4.083-.98L2 17l1.338-3.123C2.493 12.767 2 11.434 2 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM7 9H5v2h2V9zm8 0h-2v2h2V9zM9 9h2v2H9V9z" clip-rule="evenodd" />
+                            </svg>
+                            高音質Gemini音声生成（カスタム文章可）
+                        </h2>
+
+                        <!-- Presets within TTS -->
+                        <div class="mb-4">
+                            <label class="block text-xs text-slate-400 font-bold mb-2 uppercase">クイック作成プリセット（テスト対策）</label>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="setCustomPreset('水酸化物イオン', 'すいさんかぶついおん')" class="px-2.5 py-1.5 bg-rose-950/40 border border-rose-800/40 hover:bg-rose-900/40 rounded-lg text-xs transition duration-150 text-rose-300">水酸化物イオン</button>
+                                <button onclick="setCustomPreset('水酸化イオン', 'すいさんかいおん')" class="px-2.5 py-1.5 bg-rose-950/40 border border-rose-800/40 hover:bg-rose-900/40 rounded-lg text-xs transition duration-150 text-rose-300">水酸化イオン</button>
+                                <button onclick="setCustomPreset('水素イオン', 'すいそいおん')" class="px-2.5 py-1.5 bg-sky-950/40 border border-sky-800/40 hover:bg-sky-900/40 rounded-lg text-xs transition duration-150 text-sky-300">水素イオン</button>
+                                <button onclick="setCustomPreset('塩化物イオン', 'えんかぶついおん')" class="px-2.5 py-1.5 bg-sky-950/30 border border-sky-900/20 hover:bg-sky-900/30 rounded-lg text-xs transition duration-150 text-slate-300">塩化物イオン</button>
+                                <button onclick="setCustomPreset('硫酸イオン', 'りゅうさんいおん')" class="px-2.5 py-1.5 bg-sky-950/30 border border-sky-900/20 hover:bg-sky-900/30 rounded-lg text-xs transition duration-150 text-slate-300">硫酸イオン</button>
+                            </div>
+                        </div>
+
+                        <!-- Textarea for TTS input -->
+                        <div class="mb-4">
+                            <label class="block text-xs text-slate-400 font-bold mb-1.5 uppercase">生成するセリフ・学習フレーズ</label>
+                            <textarea id="tts-input" rows="4" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-slate-200 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all duration-200 resize-none text-base" placeholder="例: 水酸化物イオン。化学式はOHマイナス。アルカリ性を表す代表的な陰イオンです。">水酸化物イオン。化学式はオーエイチマイナス。アルカリ性を表す陰イオンです。</textarea>
+                            <p class="text-[11px] text-slate-500 mt-1">「オーエイチマイナス」などローマ字をカタカナ発音で書くと、綺麗に喋りやすくなります。</p>
+                        </div>
+
+                        <!-- Options Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div>
+                                <label class="block text-xs text-slate-400 font-bold mb-1.5 uppercase">読み上げ声（キャラクターボイス）</label>
+                                <select id="voice-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-300 focus:outline-none focus:border-indigo-500 transition-all duration-200 text-sm">
+                                    <option value="Kore" selected>Kore (優しく知的な標準日本語)</option>
+                                    <option value="Zephyr">Zephyr (明るく元気な声)</option>
+                                    <option value="Puck">Puck (少し子供っぽい活発な声)</option>
+                                    <option value="Leda">Leda (落ち着いたナレーター調)</option>
+                                    <option value="Fenrir">Fenrir (深みのあるクールな男性の声)</option>
+                                    <option value="Orus">Orus (真面目な解説員の声)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 font-bold mb-1.5 uppercase">話し方のトーン・雰囲気</label>
+                                <select id="tone-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-300 focus:outline-none focus:border-indigo-500 transition-all duration-200 text-sm">
+                                    <option value="natural" selected>標準（ナチュラル）</option>
+                                    <option value="cheerful">元気にハキハキと</option>
+                                    <option value="whisper">優しくささやくように</option>
+                                    <option value="slow">ゆっくり丁寧に</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Generate Action Button -->
+                    <div>
+                        <button onclick="generateAudio()" id="generate-btn" class="w-full py-4 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 active:scale-[0.98] rounded-xl font-bold text-white shadow-lg shadow-indigo-500/20 flex items-center justify-center gap-2 transition-all duration-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" id="play-icon-svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.66-3.66a1 1 0 011.137-.264zM16 10a3 3 0 01-.44 1.54l-1.35-1.35A1.5 1.5 0 0014 10V6a4 4 0 014 4z" clip-rule="evenodd" />
+                            </svg>
+                            <span id="btn-text">高音質音声ファイル（WAV）を生成する</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Audio player & download -->
+            <div class="lg:col-span-5 flex flex-col gap-6">
+                
+                <!-- Output Recorder card -->
+                <div class="glass rounded-2xl p-6 shadow-xl border-t border-indigo-500/20 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-md font-bold mb-4 text-indigo-300 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM9 11a1 1 0 11-2 0 1 1 0 012 0zm3-3a1 1 0 120-2 1 1 0 020 2z" />
+                            </svg>
+                            カスタム音声ファイル出力
+                        </h2>
+
+                        <!-- Waveform simulator -->
+                        <div class="bg-slate-950/80 rounded-2xl p-6 mb-6 flex flex-col items-center justify-center min-h-[160px] border border-slate-800">
+                            <div class="flex items-center gap-1.5 h-16 mb-4" id="generator-wave-bars">
+                                <!-- Waveform bars (simulated) -->
+                                <div class="w-1.5 bg-indigo-500 rounded-full h-2 transition-all duration-150"></div>
+                                <div class="w-1.5 bg-indigo-500 rounded-full h-3 transition-all duration-150"></div>
+                                <div class="w-1.5 bg-indigo-400 rounded-full h-4 transition-all duration-150"></div>
+                                <div class="w-1.5 bg-indigo-300 rounded-full h-2 transition-all duration-150"></div>
+                                <div class="w-1.5 bg-purple-500 rounded-full h-6 transition-all duration-150"></div>
+                                <div class="w-1.5 bg-purple-400 rounded-full h-10 transition-all duration-150"></div>
+                                <div class="w-1.5 bg-purple-300 rounded-full h-12 transition-all duration-150"></div>
+                                <div class="w-1.5 bg-indigo-400 rounded-full h-14 transition-all duration-150"></div>
+                                <div class="w-1.5 bg-indigo-500 rounded-full h-8 transition-all duration-150"></div>
+                                <div class="w-1.5 bg-indigo-600 rounded-full h-5 transition-all duration-150"></div>
+                                <div class="w-1.5 bg-slate-700 rounded-full h-2 transition-all duration-150"></div>
+                            </div>
+
+                            <div id="player-placeholder" class="text-sm text-slate-500 text-center">
+                                生成するボタンを押すと、<br>こちらにダウンロード＆再生用<br>プレイヤーが出現します。
+                            </div>
+
+                            <!-- Audio element container -->
+                            <div id="audio-container" class="w-full hidden">
+                                <audio id="audio-player" controls class="w-full h-10 rounded-lg outline-none bg-slate-900"></audio>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Button: Download -->
+                    <div class="space-y-3">
+                        <button id="download-btn" disabled class="w-full py-3 bg-slate-800 text-slate-400 border border-slate-700 rounded-xl font-bold flex items-center justify-center gap-2 transition-all duration-200 cursor-not-allowed">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                            WAV形式でダウンロード (.wav)
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- System Toast Notifications -->
+        <div id="toast-container" class="hidden fixed bottom-6 right-6 glass border-indigo-500/30 rounded-xl p-4 text-xs flex items-start gap-3 shadow-2xl max-w-sm z-50">
+            <span class="flex h-2 w-2 relative top-1.5 flex-shrink-0">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-500" id="toast-indicator"></span>
+            </span>
+            <div class="flex-grow">
+                <p class="font-bold text-slate-200" id="toast-title">ステータス</p>
+                <p class="text-slate-400 mt-0.5" id="toast-message">処理中です...</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-slate-950 py-5">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <p>© 2026 化学イオン音声マスター. 中学・高校理科用暗記・学習教材アプリ</p>
+            <div class="flex gap-4">
+                <span class="text-indigo-400">重複なしランダム ＆ 個別対象設定</span>
+                <span>Web Speech API & Gemini TTS</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JS Core Logic -->
+    <script>
+        const apiKey = ""; // Environment handles Key injection at runtime
+        
+        // --- 1. Master DB: Exact 20 Essential Chemical Ions with "enabled" state ---
+        const ionsList = [
+            { id: 1, name: '水素イオン', formula: 'H⁺', reading: 'すいそいおん', type: 'cation', valency: '1', enabled: true },
+            { id: 2, name: 'ナトリウムイオン', formula: 'Na⁺', reading: 'なとりうむいおん', type: 'cation', valency: '1', enabled: true },
+            { id: 3, name: 'カリウムイオン', formula: 'K⁺', reading: 'かりうむいおん', type: 'cation', valency: '1', enabled: true },
+            { id: 4, name: '銀イオン', formula: 'Ag⁺', reading: 'ぎんいおん', type: 'cation', valency: '1', enabled: true },
+            { id: 5, name: 'アンモニウムイオン', formula: 'NH₄⁺', reading: 'あんもにうむいおん', type: 'cation', valency: '1', enabled: true },
+            { id: 6, name: '銅イオン', formula: 'Cu²⁺', reading: 'どういおん', type: 'cation', valency: '2', enabled: true },
+            { id: 7, name: '亜鉛イオン', formula: 'Zn²⁺', reading: 'あえんいおん', type: 'cation', valency: '2', enabled: true },
+            { id: 8, name: 'カルシウムイオン', formula: 'Ca²⁺', reading: 'かるしうむいおん', type: 'cation', valency: '2', enabled: true },
+            { id: 9, name: 'マグネシウムイオン', formula: 'Mg²⁺', reading: 'まぐねしうむいおん', type: 'cation', valency: '2', enabled: true },
+            { id: 10, name: 'バリウムイオン', formula: 'Ba²⁺', reading: 'ばりうむいおん', type: 'cation', valency: '2', enabled: true },
+            { id: 11, name: '鉄(II)イオン', formula: 'Fe²⁺', reading: 'てつにいおん', type: 'cation', valency: '2', enabled: true },
+            { id: 12, name: '水酸化物イオン', formula: 'OH⁻', reading: 'すいさんかぶついおん', type: 'anion', valency: '1', enabled: true },
+            { id: 13, name: '塩化物イオン', formula: 'Cl⁻', reading: 'えんかぶついおん', type: 'anion', valency: '1', enabled: true },
+            { id: 14, name: '臭化物イオン', formula: 'Br⁻', reading: 'しゅうかぶついおん', type: 'anion', valency: '1', enabled: true },
+            { id: 15, name: 'ヨウ化物イオン', formula: 'I⁻', reading: 'ようかぶついおん', type: 'anion', valency: '1', enabled: true },
+            { id: 16, name: '硝酸イオン', formula: 'NO₃⁻', reading: 'しょうさんいおん', type: 'anion', valency: '1', enabled: true },
+            { id: 17, name: '炭酸水素イオン', formula: 'HCO₃⁻', reading: 'たんさんすいそいおん', type: 'anion', valency: '1', enabled: true },
+            { id: 18, name: '硫酸イオン', formula: 'SO₄²⁻', reading: 'りゅうさんいおん', type: 'anion', valency: '2', enabled: true },
+            { id: 19, name: '炭酸イオン', formula: 'CO₃²⁻', reading: 'たんさんいおん', type: 'anion', valency: '2', enabled: true },
+            { id: 20, name: '酸化物イオン', formula: 'O²⁻', reading: 'さんかぶついおん', type: 'anion', valency: '2', enabled: true }
+        ];
+
+        // App States
+        let currentCardIndex = 0; // Starts with Hydrogen
+        let isAutoplayOn = false;
+        let autoplayTimer = null;
+        let speechRateValue = 1.0;
+        let speechPitchValue = 1.0;
+        let slideInterval = 3500; // default 3.5s
+
+        // Speech Queue System for non-repeating random selection
+        let speechQueue = [];
+
+        // Mask visibility settings
+        let maskSettings = {
+            formula: false,
+            name: false
+        };
+
+        // DOM Elements
+        const randomTab = document.getElementById('random-tab');
+        const generatorTab = document.getElementById('generator-tab');
+        const navRandom = document.getElementById('nav-random');
+        const navGenerator = document.getElementById('nav-generator');
+
+        // Initial setup on Window Load
+        window.onload = function() {
+            renderIonDatabase();
+            rebuildQueue();
+            loadCard(0);
+            showToast("準備完了", "20個の化学イオンの個別選定＆重複なしランダム発声機能が起動しました！");
+        };
+
+        // Tab Switching Engine
+        function switchTab(tabId) {
+            // Stop autoplay if running when switching tabs
+            if (isAutoplayOn) {
+                toggleAutoplay();
+            }
+
+            if (tabId === 'random-tab') {
+                randomTab.classList.remove('hidden');
+                generatorTab.classList.add('hidden');
+                navRandom.className = "px-4 py-2 text-xs font-bold rounded-lg transition-all duration-200 bg-indigo-600 text-white shadow";
+                navGenerator.className = "px-4 py-2 text-xs font-bold rounded-lg transition-all duration-200 text-slate-400 hover:text-slate-200";
+            } else {
+                generatorTab.classList.remove('hidden');
+                randomTab.classList.add('hidden');
+                navGenerator.className = "px-4 py-2 text-xs font-bold rounded-lg transition-all duration-200 bg-indigo-600 text-white shadow";
+                navRandom.className = "px-4 py-2 text-xs font-bold rounded-lg transition-all duration-200 text-slate-400 hover:text-slate-200";
+            }
+        }
+
+        // --- 2. Random Flashcard Engine & Queue System ---
+
+        // Rebuild and shuffle active ion queue (removes repetitions until exhaustion)
+        function rebuildQueue() {
+            // Filter out only active (enabled) ions
+            const activeIndices = ionsList
+                .map((ion, idx) => ion.enabled ? idx : -1)
+                .filter(idx => idx !== -1);
+
+            if (activeIndices.length === 0) {
+                speechQueue = [];
+                updateQueueCountUI();
+                return;
+            }
+
+            // Shuffle algorithm (Fisher-Yates)
+            for (let i = activeIndices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [activeIndices[i], activeIndices[j]] = [activeIndices[j], activeIndices[i]];
+            }
+
+            // If we have more than 1 item and the first of the new queue matches the current card, 
+            // shift it to the end of the queue so we don't play the exact same card twice in a row during loop boundary
+            if (activeIndices.length > 1 && activeIndices[0] === currentCardIndex) {
+                const first = activeIndices.shift();
+                activeIndices.push(first);
+            }
+
+            speechQueue = activeIndices;
+            updateQueueCountUI();
+        }
+
+        // Update UI info of the remaining items in current round
+        function updateQueueCountUI() {
+            const activeCount = ionsList.filter(ion => ion.enabled).length;
+            const badge = document.getElementById('queue-count-badge');
+            
+            if (activeCount === 0) {
+                badge.textContent = "全イオン除外中";
+                badge.className = "text-xs font-bold px-2.5 py-1 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30";
+            } else {
+                const currentRemaining = speechQueue.length;
+                badge.textContent = `巡回中: 残り ${currentRemaining} / ${activeCount}`;
+                badge.className = "text-xs font-bold px-2.5 py-1 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/30";
+            }
+        }
+
+        // Render Sidebar List of 20 Ions with target checkboxes
+        function renderIonDatabase() {
+            const container = document.getElementById('ion-list-grid');
+            container.innerHTML = '';
+            
+            ionsList.forEach((ion, index) => {
+                const colorClass = ion.type === 'cation' ? 'border-sky-900/40 bg-sky-950/20 text-sky-300' : 'border-rose-900/40 bg-rose-950/20 text-rose-300';
+                
+                const div = document.createElement('div');
+                div.id = `sidebar-ion-${index}`;
+                div.className = `p-2.5 border rounded-xl flex items-center justify-between cursor-pointer hover:bg-slate-900/60 transition duration-150 ${colorClass}`;
+                
+                // Allow clicking individual items to preview
+                div.onclick = (e) => {
+                    // Prevent trigger if clicking on the checkbox itself
+                    if (e.target.tagName === 'INPUT' || e.target.closest('.chk-container')) {
+                        return;
+                    }
+                    if (isAutoplayOn) toggleAutoplay(); // pause autoplay if selected manually
+                    loadCard(index);
+                };
+
+                div.innerHTML = `
+                    <div class="flex items-center gap-2 overflow-hidden flex-grow">
+                        <div class="chk-container flex items-center justify-center p-0.5" onclick="toggleIonEnable(${index}); event.stopPropagation();">
+                            <input type="checkbox" ${ion.enabled ? 'checked' : ''} class="w-4 h-4 rounded text-indigo-600 bg-slate-950 border-slate-700 focus:ring-indigo-500 focus:ring-offset-slate-900 cursor-pointer">
+                        </div>
+                        <span class="text-xs font-bold truncate">${ion.name}</span>
+                    </div>
+                    <span class="text-xs font-mono font-bold ml-1">${ion.formula}</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Individual toggling from list
+        function toggleIonEnable(index) {
+            ionsList[index].enabled = !ionsList[index].enabled;
+            renderIonDatabase();
+            
+            // Rebuild queue since source of active set has changed
+            rebuildQueue();
+            
+            // Update active state highlighter
+            const element = document.getElementById(`sidebar-ion-${index}`);
+            if (index === currentCardIndex && element) {
+                element.classList.add('ring-2', 'ring-indigo-500', 'bg-slate-900');
+            }
+        }
+
+        // Bulk filter toggles
+        function setFilters(action) {
+            ionsList.forEach(ion => {
+                if (action === 'all') {
+                    ion.enabled = true;
+                } else if (action === 'none') {
+                    ion.enabled = false;
+                } else if (action === 'cation') {
+                    ion.enabled = (ion.type === 'cation');
+                } else if (action === 'anion') {
+                    ion.enabled = (ion.type === 'anion');
+                }
+            });
+
+            renderIonDatabase();
+            rebuildQueue();
+            
+            // Validate current card is still valid, or fallback to first enabled one
+            const activeIndices = ionsList.map((ion, idx) => ion.enabled ? idx : -1).filter(idx => idx !== -1);
+            if (activeIndices.length > 0 && !activeIndices.includes(currentCardIndex)) {
+                loadCard(activeIndices[0]);
+            } else {
+                // Refresh highlights
+                loadCard(currentCardIndex);
+            }
+
+            const labelMap = { all: '全表示', none: '全除外', cation: '陽イオンのみ選択', anion: '陰イオンのみ選択' };
+            showToast("フィルター適用", `${labelMap[action]} に設定しました。`);
+        }
+
+        // Load targeted Card by Index
+        function loadCard(index) {
+            currentCardIndex = index;
+            const ion = ionsList[index];
+
+            // Render Card elements
+            document.getElementById('ion-card-index').textContent = `CARD ${String(index + 1).padStart(2, '0')} / 20`;
+            document.getElementById('ion-card-formula').textContent = ion.formula;
+            document.getElementById('ion-card-name').textContent = ion.name;
+            document.getElementById('ion-card-kana').textContent = ion.reading;
+            document.getElementById('ion-card-valency').textContent = `${ion.valency}価`;
+
+            // Adjust Card Header Badge colors based on Cation/Anion
+            const typeBadge = document.getElementById('ion-card-type');
+            if (ion.type === 'cation') {
+                typeBadge.textContent = '陽イオン';
+                typeBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30';
+                document.getElementById('glow-card').className = 'absolute -bottom-10 -right-10 w-40 h-40 bg-sky-500/10 rounded-full blur-3xl transition-all duration-500';
+            } else {
+                typeBadge.textContent = '陰イオン';
+                typeBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                document.getElementById('glow-card').className = 'absolute -bottom-10 -right-10 w-40 h-40 bg-rose-500/10 rounded-full blur-3xl transition-all duration-500';
+            }
+
+            // Highlight chosen sidebar element
+            ionsList.forEach((_, idx) => {
+                const element = document.getElementById(`sidebar-ion-${idx}`);
+                if (element) {
+                    if (idx === index) {
+                        element.classList.add('ring-2', 'ring-indigo-500', 'bg-slate-900');
+                    } else {
+                        element.classList.remove('ring-2', 'ring-indigo-500', 'bg-slate-900');
+                    }
+                }
+            });
+
+            applyMasks();
+            speakCurrentCard();
+            updateQueueCountUI();
+        }
+
+        // Play random ion using non-repetitive speech queue
+        function playRandomIon() {
+            const activeCount = ionsList.filter(ion => ion.enabled).length;
+            if (activeCount === 0) {
+                showToast("エラー", "発声可能なイオンが選択されていません。チェックボックスをオンにしてください。", true);
+                if (isAutoplayOn) toggleAutoplay();
+                return;
+            }
+
+            // Rebuild queue if exhausted or empty
+            if (speechQueue.length === 0) {
+                showToast("1周完了 🔁", "設定中のすべてのイオンを再生しました。シャッフルして次の周を開始します。");
+                rebuildQueue();
+            }
+
+            // Pop next index from the unique shuffled speech queue
+            const nextIndex = speechQueue.shift();
+            loadCard(nextIndex);
+        }
+
+        // Web Speech API implementation for zero-latency instant playing
+        function speakCurrentCard() {
+            const ion = ionsList[currentCardIndex];
+            
+            // Stop any ongoing speech
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(ion.name);
+            utterance.lang = 'ja-JP';
+            utterance.rate = speechRateValue;
+            utterance.pitch = speechPitchValue;
+
+            // Trigger simulated waveform animation during speech
+            startRandomVisualizer();
+            utterance.onend = () => {
+                stopRandomVisualizer();
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Autoplay Loops
+        function toggleAutoplay() {
+            const btn = document.getElementById('autoplay-btn');
+            const icon = document.getElementById('autoplay-icon');
+            const text = document.getElementById('autoplay-text');
+
+            if (isAutoplayOn) {
+                // Stop Autoplay
+                isAutoplayOn = false;
+                clearInterval(autoplayTimer);
+                autoplayTimer = null;
+                icon.textContent = "▶️";
+                text.textContent = "自動連続再生";
+                btn.className = "py-4 px-6 bg-slate-900 border border-slate-800 hover:bg-slate-850 rounded-2xl font-black text-white active:scale-95 transform transition duration-150 flex flex-col items-center justify-center gap-1";
+                showToast("オートプレイ停止", "連続自動発声がオフになりました。");
+            } else {
+                const activeCount = ionsList.filter(ion => ion.enabled).length;
+                if (activeCount === 0) {
+                    showToast("エラー", "発声可能なイオンが選択されていません。", true);
+                    return;
+                }
+
+                // Start Autoplay
+                isAutoplayOn = true;
+                icon.textContent = "⏸️";
+                text.textContent = "再生中・停止する";
+                btn.className = "py-4 px-6 bg-emerald-600 hover:bg-emerald-700 rounded-2xl font-black text-white shadow-lg active:scale-95 transform transition duration-150 flex flex-col items-center justify-center gap-1";
+                showToast("オートプレイ起動", `${slideInterval / 1000}秒間隔で、選択されたイオンを重複なく発声します。`);
+
+                // Instantly play first random from queue
+                playRandomIon();
+
+                // Setup timer
+                autoplayTimer = setInterval(() => {
+                    playRandomIon();
+                }, slideInterval);
+            }
+        }
+
+        // --- 3. Masking mechanics (Flashcard quiz tricks) ---
+        function applyMasks() {
+            const formulaElem = document.getElementById('ion-card-formula');
+            const formulaMasked = document.getElementById('ion-card-formula-masked');
+            const nameElem = document.getElementById('ion-card-name');
+            const nameMasked = document.getElementById('ion-card-name-masked');
+
+            if (maskSettings.formula) {
+                formulaElem.classList.add('hidden');
+                formulaMasked.classList.remove('hidden');
+            } else {
+                formulaElem.classList.remove('hidden');
+                formulaMasked.classList.add('hidden');
+            }
+
+            if (maskSettings.name) {
+                nameElem.classList.add('hidden');
+                nameMasked.classList.remove('hidden');
+            } else {
+                nameElem.classList.remove('hidden');
+                nameMasked.classList.add('hidden');
+            }
+        }
+
+        // Toggle mask manually by tapping the mask block
+        function toggleMask(type) {
+            if (type === 'formula') {
+                maskSettings.formula = false;
+            } else if (type === 'name') {
+                maskSettings.name = false;
+            }
+            applyMasks();
+        }
+
+        // Toggle global masking settings on buttons
+        function toggleMaskSetting(type) {
+            const formulaBtn = document.getElementById('mask-formula-btn');
+            const nameBtn = document.getElementById('mask-name-btn');
+
+            if (type === 'formula') {
+                maskSettings.formula = !maskSettings.formula;
+                if (maskSettings.formula) {
+                    formulaBtn.className = "flex-1 sm:flex-initial px-3.5 py-2.5 bg-indigo-600/30 border border-indigo-500 rounded-lg text-xs font-bold text-indigo-300 transition-all";
+                } else {
+                    formulaBtn.className = "flex-1 sm:flex-initial px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition-all";
+                }
+            } else if (type === 'name') {
+                maskSettings.name = !maskSettings.name;
+                if (maskSettings.name) {
+                    nameBtn.className = "flex-1 sm:flex-initial px-3.5 py-2.5 bg-indigo-600/30 border border-indigo-500 rounded-lg text-xs font-bold text-indigo-300 transition-all";
+                } else {
+                    nameBtn.className = "flex-1 sm:flex-initial px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition-all";
+                }
+            }
+            applyMasks();
+        }
+
+        // Reset masks back to visible
+        function resetCardView() {
+            maskSettings.formula = false;
+            maskSettings.name = false;
+            document.getElementById('mask-formula-btn').className = "flex-1 sm:flex-initial px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition-all";
+            document.getElementById('mask-name-btn').className = "flex-1 sm:flex-initial px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition-all";
+            applyMasks();
+        }
+
+        // Value updates handlers
+        function updateIntervalLabel(val) {
+            document.getElementById('interval-label').textContent = `${val} 秒`;
+            slideInterval = val * 1000;
+            if (isAutoplayOn) {
+                // reset interval timer
+                clearInterval(autoplayTimer);
+                autoplayTimer = setInterval(() => {
+                    playRandomIon();
+                }, slideInterval);
+            }
+        }
+
+        // Rate label handler
+        function updateRateLabel(val) {
+            document.getElementById('rate-label').textContent = `${val}倍`;
+            speechRateValue = parseFloat(val);
+        }
+
+        // Pitch label handler
+        function updatePitchLabel(val) {
+            document.getElementById('pitch-label').textContent = val;
+            speechPitchValue = parseFloat(val);
+        }
+
+        // Visualizer engine
+        let randomWaveInterval = null;
+        function startRandomVisualizer() {
+            if (randomWaveInterval) clearInterval(randomWaveInterval);
+            const bars = document.querySelectorAll('#wave-bars div');
+            randomWaveInterval = setInterval(() => {
+                bars.forEach(bar => {
+                    const h = Math.floor(Math.random() * 42) + 6;
+                    bar.style.height = `${h}px`;
+                });
+            }, 100);
+        }
+
+        function stopRandomVisualizer() {
+            if (randomWaveInterval) {
+                clearInterval(randomWaveInterval);
+                randomWaveInterval = null;
+            }
+            const bars = document.querySelectorAll('#wave-bars div');
+            bars.forEach(bar => {
+                bar.style.height = '8px';
+            });
+        }
+
+
+        // --- 4. Custom Gemini TTS Generator Logic (Tab 2) ---
+        let currentAudioBlob = null;
+        let currentFileName = "hydroxide_ion.wav";
+        let isGenerating = false;
+        let genWaveInterval = null;
+
+        function showToast(title, message, isError = false) {
+            const toast = document.getElementById('toast-container');
+            const toastTitle = document.getElementById('toast-title');
+            const toastMsg = document.getElementById('toast-message');
+            const indicator = document.getElementById('toast-indicator');
+            
+            toastTitle.textContent = title;
+            toastMsg.textContent = message;
+            
+            if (isError) {
+                toast.classList.remove('border-emerald-500/30', 'border-indigo-500/30');
+                toast.classList.add('border-rose-500/40');
+                indicator.className = "relative inline-flex rounded-full h-2 w-2 bg-rose-500";
+            } else {
+                toast.classList.remove('border-rose-500/40');
+                toast.classList.add('border-indigo-500/30');
+                indicator.className = "relative inline-flex rounded-full h-2 w-2 bg-indigo-500";
+            }
+            
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4000);
+        }
+
+        function setCustomPreset(displayText, speechText) {
+            document.getElementById('tts-input').value = speechText;
+            currentFileName = `${displayText.replace('イオン', '_ion')}.wav`;
+            showToast("プリセット設定", `「${displayText}」をカスタム入力に入力しました。`);
+        }
+
+        function startGenVisualizer() {
+            if (genWaveInterval) clearInterval(genWaveInterval);
+            const bars = document.querySelectorAll('#generator-wave-bars div');
+            genWaveInterval = setInterval(() => {
+                bars.forEach(bar => {
+                    const h = Math.floor(Math.random() * 42) + 6;
+                    bar.style.height = `${h}px`;
+                });
+            }, 100);
+        }
+
+        function stopGenVisualizer() {
+            if (genWaveInterval) {
+                clearInterval(genWaveInterval);
+                genWaveInterval = null;
+            }
+            const bars = document.querySelectorAll('#generator-wave-bars div');
+            bars.forEach(bar => {
+                bar.style.height = '8px';
+            });
+        }
+
+        // WAV encoder helper
+        function pcmToWav(pcmBase64, sampleRate = 24000) {
+            const raw = atob(pcmBase64);
+            const buffer = new Uint8Array(raw.length);
+            for (let i = 0; i < raw.length; i++) {
+                buffer[i] = raw.charCodeAt(i);
+            }
+
+            const wavBuffer = new ArrayBuffer(44 + buffer.length);
+            const view = new DataView(wavBuffer);
+
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + buffer.length, true);
+            writeString(view, 8, 'WAVE');
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(view, 36, 'data');
+            view.setUint32(40, buffer.length, true);
+
+            for (let i = 0; i < buffer.length; i++) {
+                view.setUint8(44 + i, buffer[i]);
+            }
+
+            return new Blob([view], { type: 'audio/wav' });
+        }
+
+        function writeString(view, offset, string) {
+            for (let i = 0; i < string.length; i++) {
+                view.setUint8(offset + i, string.charCodeAt(i));
+            }
+        }
+
+        // Exponential backoff engine
+        async function fetchWithRetry(url, options, retries = 5, delay = 1000) {
+            try {
+                const response = await fetch(url, options);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return await response.json();
+            } catch (error) {
+                if (retries > 0) {
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return fetchWithRetry(url, options, retries - 1, delay * 2);
+                }
+                throw error;
+            }
+        }
+
+        async function generateAudio() {
+            if (isGenerating) return;
+            
+            const rawText = document.getElementById('tts-input').value.trim();
+            if (!rawText) {
+                showToast("入力エラー", "生成するテキストを記入してください。", true);
+                return;
+            }
+
+            const voiceName = document.getElementById('voice-select').value;
+            const toneStyle = document.getElementById('tone-select').value;
+            
+            let textToSpeak = rawText;
+            if (toneStyle === 'cheerful') {
+                textToSpeak = `Say cheerfully: ${rawText}`;
+            } else if (toneStyle === 'whisper') {
+                textToSpeak = `Say in a soft whisper: ${rawText}`;
+            } else if (toneStyle === 'slow') {
+                textToSpeak = `Say slowly and clearly: ${rawText}`;
+            }
+
+            isGenerating = true;
+            showButtonLoading(true);
+            showToast("生成リクエスト送信", "Gemini 2.5 高品質TTSを呼び出しています...");
+            startGenVisualizer();
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: textToSpeak }]
+                }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: {
+                                voiceName: voiceName
+                            }
+                        }
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+            try {
+                const data = await fetchWithRetry(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const candidatePart = data.candidates?.[0]?.content?.parts?.[0];
+                const inlineData = candidatePart?.inlineData;
+
+                if (!inlineData || !inlineData.data) {
+                    throw new Error("音声レスポンスデータの展開に失敗しました。");
+                }
+
+                const pcmBase64 = inlineData.data;
+                const mimeType = inlineData.mimeType || "audio/L16;rate=24000";
+                
+                let sampleRate = 24000;
+                const rateMatch = mimeType.match(/rate=(\d+)/);
+                if (rateMatch) {
+                    sampleRate = parseInt(rateMatch[1], 10);
+                }
+
+                currentAudioBlob = pcmToWav(pcmBase64, sampleRate);
+                const audioUrl = URL.createObjectURL(currentAudioBlob);
+                const player = document.getElementById('audio-player');
+                player.src = audioUrl;
+
+                document.getElementById('player-placeholder').classList.add('hidden');
+                document.getElementById('audio-container').classList.remove('hidden');
+
+                const dwnBtn = document.getElementById('download-btn');
+                dwnBtn.removeAttribute('disabled');
+                dwnBtn.className = "w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all duration-150 active:scale-95 cursor-pointer shadow-lg";
+                
+                dwnBtn.onclick = () => {
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = audioUrl;
+                    downloadLink.download = currentFileName;
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    document.body.removeChild(downloadLink);
+                };
+
+                showToast("音声生成に成功！", "高音質WAVファイルの保存準備ができました。");
+                player.play();
+
+            } catch (error) {
+                console.error(error);
+                showToast("生成エラー", `サーバーエラーが発生しました: ${error.message}`, true);
+            } finally {
+                isGenerating = false;
+                showButtonLoading(false);
+                stopGenVisualizer();
+            }
+        }
+
+        function showButtonLoading(isLoading) {
+            const btn = document.getElementById('generate-btn');
+            const txt = document.getElementById('btn-text');
+            if (isLoading) {
+                txt.textContent = "高解像音声を構築中...";
+                btn.classList.add('opacity-75', 'cursor-not-allowed');
+            } else {
+                txt.textContent = "高音質音声ファイル（WAV）を生成する";
+                btn.className = "w-full py-4 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 active:scale-[0.98] rounded-xl font-bold text-white shadow-lg shadow-indigo-500/20 flex items-center justify-center gap-2 transition-all duration-200";
+            }
+        }
+
+        // Dynamic visualizer attachment to standard audio player state
+        const genPlayer = document.getElementById('audio-player');
+        genPlayer.addEventListener('play', startGenVisualizer);
+        genPlayer.addEventListener('pause', stopGenVisualizer);
+        genPlayer.addEventListener('ended', stopGenVisualizer);
+    </script>
+</body>
+</html>
